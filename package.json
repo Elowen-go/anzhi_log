@@ -3,6 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "npm --prefix anzhi_log_app ci --ignore-scripts --no-audit --no-fund && npm --prefix anzhi_log_app run build"
+    "build": "cd anzhi_log_app && npm ci --ignore-scripts --no-audit --no-fund && npm run build"
   }
 }
