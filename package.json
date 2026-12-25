@@ -1,8 +1,8 @@
 {
-  "name": "znzhi-log-deploy",
+  "name": "anzhi-log-site",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "cd ./anzhi_log_app && npm ci --ignore-scripts --no-audit --no-fund && npm run build"
+    "build": "node ./scripts/build-pages.mjs"
   }
 }
