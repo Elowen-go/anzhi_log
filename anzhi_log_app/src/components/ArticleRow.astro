@@ -1,0 +1,16 @@
+---
+import type { Article } from '../data/content';
+import { formatDate } from '../data/content';
+interface Props { article: Article; index?: number; filterable?: boolean; timeline?: boolean; timelineLatest?: boolean; }
+const { article, index, filterable = false, timeline = false, timelineLatest = false } = Astro.props;
+---
+<article class:list={['article-row', { 'timeline-entry': timeline }]} data-filter-item={filterable ? '' : undefined} data-category={article.category} data-timeline-latest={timelineLatest ? '' : undefined} style={timeline && index !== undefined ? `--timeline-delay: ${Math.min(index, 6) * 45}ms` : undefined}>
+  {timeline
+    ? <div class="timeline-date"><time datetime={article.date}>{article.date.slice(5).replaceAll('-', '.')}</time></div>
+    : index !== undefined && <span class="row-index mono">{String(index + 1).padStart(2, '0')}</span>}
+  <div class="article-row-content">
+    <h3><a href={`/articles/${article.slug}/`} title={timeline ? article.title : undefined}>{article.title}</a></h3>
+    <p>{article.excerpt}</p>
+    <div class="row-bottom"><div class="article-meta">{!timeline && <time datetime={article.date}>{formatDate(article.date)}</time>}<span class="category">{article.category}</span><div class="tag-list">{article.tags.map(tag => <span>{tag}</span>)}</div></div><span class="read-time">{article.minutes} 分钟阅读</span></div>
+  </div>
+</article>

@@ -1,0 +1,10 @@
+---
+interface Props { variant: 'journal' | 'links' | 'palette'; image?: string; }
+const { variant } = Astro.props;
+---
+<div class:list={['project-art', `art-${variant}`]} aria-hidden="true">
+  {Astro.props.image && <img class="project-art-image" src={Astro.props.image} alt="" loading="lazy" />}
+  {variant === 'journal' && <div class="mini-journal"><div class="mini-nav"><span>知</span><span>文章 / 项目</span></div><div class="mini-journal-body"><span class="mini-serif">文章<br />项目<br />图片</span><div class="mini-window"><span></span><span></span><span></span></div></div><div class="mini-lines"><i></i><i></i><i></i></div></div>}
+  {variant === 'links' && <div class="mini-bookmarks"><div><span>设计 ↗</span><span>开发 ↗</span><span>阅读 ↗</span></div></div>}
+  {variant === 'palette' && <div class="mini-palette"><span>色样 003</span><div><i></i><i></i><i></i><i></i></div><strong>颜色记录</strong></div>}
+</div>

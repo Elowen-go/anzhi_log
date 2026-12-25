@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+const { node } = Astro.props;
+const language = node.language ?? 'text';
+const code = node.code ?? '';
+---
+<div class="code-block">
+  <div class="code-toolbar"><span>{language}</span><button type="button" data-copy-code><Icon name="copy" size={15} /><span>复制代码</span></button></div>
+  <pre><code>{code}</code></pre>
+</div>

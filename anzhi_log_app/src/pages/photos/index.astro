@@ -1,0 +1,19 @@
+---
+import CollectionLayout from '../../layouts/CollectionLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PhotoCard from '../../components/PhotoCard.astro';
+import Filters from '../../components/Filters.astro';
+import { getPhotos } from '../../lib/sanity-content';
+const photos = await getPhotos();
+---
+<CollectionLayout title="图片" description="图片、拍摄信息与备注。" class="photos-page">
+  <section class="collection-panel glass-panel" data-filter-root aria-label="图片列表">
+    <Filters categories={[...new Set(photos.map(photo => photo.category))]} label="按图片分类筛选" />
+    <div class="gallery-grid">{photos.map((photo, index) => <PhotoCard photo={photo} index={index} filterable />)}</div>
+    <div class="empty-state" data-filter-empty hidden>
+      <h2>还没有这类图片</h2>
+      <p>请查看其他分类。</p>
+      <button type="button" class="small-link" data-clear-filters>查看全部图片<Icon name="chevron" size={12} /></button>
+    </div>
+  </section>
+</CollectionLayout>

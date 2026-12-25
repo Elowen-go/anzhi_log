@@ -1,0 +1,23 @@
+---
+import CollectionLayout from '../../layouts/CollectionLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getFriends } from '../../lib/sanity-content';
+const friends = await getFriends();
+---
+<CollectionLayout title="友链" description="网站链接与简介。" class="friends-page">
+  <section class="collection-panel glass-panel" aria-labelledby="friends-title">
+    <div class="section-heading compact"><h2 id="friends-title">网站链接</h2><span class="mono muted">{String(friends.length).padStart(2, '0')}</span></div>
+    <div class="friend-grid">
+      {friends.map(friend => (
+        <a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer">
+          <span class:list={['friend-avatar', friend.color]} aria-hidden="true">{friend.avatar ? <img src={friend.avatar} alt="" loading="lazy" /> : friend.initial}</span>
+          <div>
+            <div class="friend-title"><h3>{friend.name}</h3><Icon name="diagonal" size={13} /></div>
+            <p>{friend.description}</p>
+            <span class="friend-type">{friend.type}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</CollectionLayout>

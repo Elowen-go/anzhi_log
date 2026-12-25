@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { formatDate } from '../../data/content';
+import { getPhotos } from '../../lib/sanity-content';
+export async function getStaticPaths() {
+  const photos = await getPhotos();
+  return photos.map(photo => ({ params: { id: photo.id }, props: { photo } }));
+}
+const photos = await getPhotos();
+const { photo } = Astro.props;
+const position = photos.findIndex(item => item.id === photo.id);
+const next = photos[position + 1];
+---
+<BaseLayout title={photo.title} description={photo.note}>
+  <div class="detail-top"><a href="/photos/" class="text-link"><Icon name="back" size={17} /> 回到相册</a></div>
+  <div class="photo-detail-layout">
+    <figure class="photo-detail-figure"><button type="button" class="photo-enlarge" data-open-photo aria-controls="photo-lightbox" aria-label={`放大图片：${photo.title}`}><img src={photo.src} alt={photo.alt} width="1400" height="1050" fetchpriority="high" /><span><Icon name="search" size={17} /> 放大</span></button><figcaption>图片来源与备注信息见右侧。</figcaption></figure>
+    <section class="photo-details">
+      <h1>{photo.title}</h1><span class="photo-category">{photo.category}</span>
+      <dl>
+        <div><dt>拍摄时间</dt><dd>{photo.date ? <time datetime={photo.date}>{formatDate(photo.date)}</time> : '未填写'}</dd></div>
+        <div><dt>拍摄地点</dt><dd>{photo.location}</dd></div>
+        <div><dt>图片来源</dt><dd>{photo.source ? <a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.sourceLabel ?? 'Unsplash'} <Icon name="diagonal" size={13} /></a> : photo.sourceLabel ?? '未填写'}</dd></div>
+      </dl>
+      <div class="photo-note"><h2>备注</h2><p>{photo.note}</p></div>
+      {next && <a href={`/photos/${next.id}/`} class="text-link next-photo">下一张：{next.title}<Icon name="arrow" size={17} /></a>}
+    </section>
+  </div>
+  <dialog id="photo-lightbox" class="photo-lightbox" aria-label={`${photo.title}大图`}><button class="icon-button lightbox-close" data-close-dialog aria-label="关闭大图" type="button"><Icon name="close" size={24} /></button><img src={photo.src} alt={photo.alt} width="1400" height="933" /><p>{photo.title}</p></dialog>
+</BaseLayout>

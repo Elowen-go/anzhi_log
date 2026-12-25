@@ -1,0 +1,10 @@
+# Local workspace files
+.agents/
+work/
+skills-lock.json
+work-studio-dom*.html
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

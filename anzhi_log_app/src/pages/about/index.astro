@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../config/site';
+---
+<BaseLayout title="关于" description="关于这个网站。">
+  <header class="page-intro"><h1>关于</h1><p>{site.name} 的网站信息。</p></header>
+  <div class="about-layout"><div class="about-monogram" aria-hidden="true"><span>知</span></div><article class="prose"><h2>网站内容</h2><p>这里展示个人文章、项目介绍、图片备注和友链。</p><h2>内容管理</h2><p>文章、项目、图片和友链都在 Sanity 后台编辑，发布后由网站读取并展示。</p><a class="text-link" href="/articles/">查看文章 <Icon name="arrow" size={17} /></a></article></div>
+</BaseLayout>

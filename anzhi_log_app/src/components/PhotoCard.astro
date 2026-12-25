@@ -1,0 +1,13 @@
+---
+import type { Photo } from '../data/content';
+import Icon from './Icon.astro';
+interface Props { photo: Photo; index?: number; filterable?: boolean; }
+const { photo, index = 0, filterable = false } = Astro.props;
+---
+<article class="photo-card" data-filter-item={filterable ? '' : undefined} data-category={photo.category}>
+  <a href={`/photos/${photo.id}/`} class="photo-image-link" aria-label={`查看图片与备注：${photo.title}`}>
+    <img src={photo.src} alt={photo.alt} width="1200" height="900" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />
+    <span class="photo-open"><Icon name="diagonal" size={22} /></span>
+  </a>
+  <div class="photo-caption"><div><h3><a href={`/photos/${photo.id}/`}>{photo.title}</a></h3>{photo.date && <span class="mono">{photo.date.replaceAll('-', '.')}</span>}</div><span>{photo.category}</span></div>
+</article>

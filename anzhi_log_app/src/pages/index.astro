@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ArticleRow from '../components/ArticleRow.astro';
+import PhotoCard from '../components/PhotoCard.astro';
+import ProjectArt from '../components/ProjectArt.astro';
+import { formatDate } from '../data/content';
+import { getArticles, getPhotos, getProjects } from '../lib/sanity-content';
+import { site } from '../config/site';
+const [articles, projects, photos] = await Promise.all([getArticles(), getProjects(), getPhotos()]);
+const featured = articles[0];
+const sidebarPhoto = photos.find(photo => photo.id === 'aila') ?? photos[0];
+---
+<BaseLayout>
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="hero-copy hero-profile-card">
+      <div class="hero-profile-main">
+        <img class="hero-profile-image" src={site.appearance.profileImage} alt={site.appearance.profileImageAlt} width="320" height="320" fetchpriority="high" />
+        <div class="hero-profile-copy">
+          <h1 id="home-title">{site.author}</h1>
+          <p class="hero-description">{site.introduction}</p>
+          <nav class="hero-social-links" aria-label="个人主页">
+            {site.socialLinks.map(social => social.url
+              ? <a class="hero-social-link" href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`访问${social.label}主页`} title={social.label}><Icon name={social.icon} size={19} /><span>{social.label}</span></a>
+              : <span class="hero-social-link is-unconfigured" aria-label={`${social.label}主页地址待补充`} title={`${social.label}主页地址待补充`}><Icon name={social.icon} size={19} /><span>{social.label}</span></span>)}
+          </nav>
+          <a href="/about/" class="intro-about">关于这个小站<Icon name="arrow" size={15} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-content-grid">
+    <section class="home-articles" aria-labelledby="recent-title">
+      <div class="section-heading"><div><h2 id="recent-title">最近更新<span class="heading-count mono">{String(articles.length).padStart(2, '0')}</span></h2></div><a class="small-link" href="/articles/">全部文章<Icon name="arrow" size={14} /></a></div>
+      {featured ? <article class="featured-article">
+        <div class="featured-copy"><div class="article-meta"><span class="pinned-label"><Icon name="pin" size={12} />置顶</span><span class="meta-dot">·</span><time datetime={featured.date}>{formatDate(featured.date)}</time></div><h3><a href={`/articles/${featured.slug}/`}>{featured.title}</a></h3><p>{featured.excerpt}</p><div class="row-bottom"><span class="category">{featured.category}</span><span class="read-time">{featured.minutes} 分钟阅读</span></div></div>
+      </article> : <div class="empty-state"><h3>还没有文章</h3><p>在 Sanity 后台发布第一篇文章后，它会显示在这里。</p></div>}
+      <div class="home-article-list">{articles.slice(1, 4).map(article => <ArticleRow article={article} />)}</div>
+    </section>
+    <aside class="home-sidebar">
+      <section class="sidebar-photo"><div class="side-section-title"><h2>图片记录</h2><a href="/photos/" aria-label="全部图片"><Icon name="arrow" size={15} /></a></div>{sidebarPhoto ? <><a href={`/photos/${sidebarPhoto.id}/`} class="sidebar-photo-link"><img src={sidebarPhoto.src} alt={sidebarPhoto.alt} width="600" height="400" /><span class="sidebar-photo-caption"><span>{sidebarPhoto.title}</span><Icon name="arrow" size={13} /></span></a><p>{sidebarPhoto.date ? formatDate(sidebarPhoto.date) : sidebarPhoto.title}<span>{sidebarPhoto.category}</span></p></> : <div class="empty-state"><p>还没有图片记录。</p></div>}</section>
+      <section class="sidebar-index"><h2>栏目</h2>{[{ href: '/articles/', icon: 'book', label: '文章', count: articles.length }, { href: '/projects/', icon: 'folder', label: '项目', count: projects.length }, { href: '/photos/', icon: 'camera', label: '图片', count: photos.length }].map(item => <a href={item.href}><Icon name={item.icon} size={18} /><span>{item.label}</span><span class="mono">{String(item.count).padStart(2, '0')}</span></a>)}<a href="/friends/"><Icon name="link" size={18} /><span>友链</span></a></section>
+    </aside>
+  </div>
+
+  <section class="home-projects section-space" aria-labelledby="projects-title"><div class="section-heading"><div><h2 id="projects-title">项目</h2></div><a href="/projects/" class="small-link">全部项目<Icon name="chevron" size={12} /></a></div>{projects.length ? <div class="home-project-grid">{projects.slice(0, 2).map(project => <article class="project-preview"><a href={`/projects/${project.slug}/`} class="project-art-link" aria-label={`了解项目：${project.name}`}><ProjectArt variant={project.variant} image={project.image} /></a><div class="project-preview-heading"><h3><a href={`/projects/${project.slug}/`}>{project.name}</a></h3></div><p>{project.description}</p><div class="tag-list">{project.tags.map(tag => <span>{tag}</span>)}</div></article>)}</div> : <div class="empty-state"><p>还没有项目介绍。</p></div>}</section>
+
+  <section class="home-photos section-space" aria-labelledby="photos-title"><div class="section-heading"><div><h2 id="photos-title">图片</h2></div><a href="/photos/" class="small-link">全部图片<Icon name="chevron" size={12} /></a></div>{photos.length ? <div class="home-photo-grid">{photos.slice(0, 3).map((photo, index) => <PhotoCard photo={photo} index={index} />)}</div> : <div class="empty-state"><p>还没有图片记录。</p></div>}</section>
+</BaseLayout>

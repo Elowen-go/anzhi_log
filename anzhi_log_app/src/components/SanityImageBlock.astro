@@ -1,0 +1,6 @@
+---
+import { sanityImageUrl } from '../lib/sanity-content';
+const { node } = Astro.props;
+const src = sanityImageUrl(node.image, 1600);
+---
+{src && <figure class="sanity-article-image"><img src={src} alt={node.altText ?? ''} loading="lazy" />{node.caption && <figcaption>{node.caption}</figcaption>}</figure>}

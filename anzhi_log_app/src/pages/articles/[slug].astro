@@ -1,0 +1,42 @@
+---
+import { Code } from 'astro:components';
+import { PortableText } from 'astro-portabletext';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import SanityCodeBlock from '../../components/SanityCodeBlock.astro';
+import SanityImageBlock from '../../components/SanityImageBlock.astro';
+import { formatDate } from '../../data/content';
+import { getArticles } from '../../lib/sanity-content';
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map(article => ({ params: { slug: article.slug }, props: { article } }));
+}
+const articles = await getArticles();
+const { article } = Astro.props;
+const articlePosition = articles.findIndex(item => item.slug === article.slug);
+const nextArticle = articles[articlePosition + 1];
+const portableComponents = { type: { codeBlock: SanityCodeBlock, articleImage: SanityImageBlock } };
+---
+<BaseLayout title={article.title} description={article.excerpt}>
+  <div class="article-detail">
+    <div class="detail-top"><a href="/articles/" class="text-link"><Icon name="back" size={17} /> 回到文章</a></div>
+    <div class="article-layout">
+      <div class="article-main">
+        <header class="article-header glass-panel">
+          <div class="article-meta"><span class="category">{article.category}</span><span class="meta-dot">·</span><time datetime={article.date}>{formatDate(article.date)}</time><span class="meta-dot">·</span><span>{article.minutes} 分钟阅读</span></div>
+          <h1>{article.title}</h1>
+          <p>{article.excerpt}</p>
+          <div class="tag-list">{article.tags.map(tag => <span>#{tag}</span>)}</div>
+        </header>
+        <article class="article-reading glass-panel">
+          <div class="prose">{article.body?.length ? <PortableText value={article.body} components={portableComponents} /> : article.sections.map(section => <section id={section.id}><h2>{section.title}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.code && <div class="code-block"><div class="code-toolbar"><span>JavaScript</span><button type="button" data-copy-code><Icon name="copy" size={15} /><span>复制代码</span></button></div><Code code={section.code} lang="javascript" theme="github-dark" /></div>}</section>)}</div>
+        </article>
+        {nextArticle && <a href={`/articles/${nextArticle.slug}/`} class="next-article glass-panel"><span><span class="next-article-label">下一篇</span><strong>{nextArticle.title}</strong></span><Icon name="arrow" size={26} /></a>}
+      </div>
+      <aside class="article-sidebar">
+        {article.image && <figure class="article-cover glass-panel"><img src={article.image} alt={article.imageAlt} width="1400" height="933" fetchpriority="high" />{article.imageCaption && <figcaption>{article.imageCaption}</figcaption>}</figure>}
+        {article.sections.length > 0 && <nav class="article-toc glass-panel" aria-label="文章目录"><h2>目录</h2><div>{article.sections.map((section, index) => <a href={`#${section.id}`}><span class="mono">0{index + 1}</span>{section.title}</a>)}</div></nav>}
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

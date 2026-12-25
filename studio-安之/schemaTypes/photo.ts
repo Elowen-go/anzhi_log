@@ -1,0 +1,28 @@
+import {ImageIcon} from '@sanity/icons/Image'
+import {defineField, defineType} from 'sanity'
+
+export const photo = defineType({
+  name: 'photo',
+  title: '图片记录',
+  type: 'document',
+  icon: ImageIcon,
+  fields: [
+    defineField({name: 'title', title: '标题', type: 'string', validation: (rule) => rule.required()}),
+    defineField({name: 'slug', title: '网址别名', type: 'slug', options: {source: 'title'}, validation: (rule) => rule.required()}),
+    defineField({
+      name: 'image',
+      title: '图片',
+      type: 'image',
+      options: {hotspot: true},
+      validation: (rule) => rule.required(),
+    }),
+    defineField({name: 'altText', title: '替代文字', type: 'string', description: '简要描述图片内容，方便无障碍阅读。', validation: (rule) => rule.required()}),
+    defineField({name: 'category', title: '分类', type: 'string', options: {list: [{title: '自然', value: '自然'}, {title: '日常', value: '日常'}, {title: '城市', value: '城市'}, {title: '插画', value: '插画'}]}, validation: (rule) => rule.required()}),
+    defineField({name: 'takenAt', title: '拍摄日期', type: 'date'}),
+    defineField({name: 'location', title: '拍摄地点', type: 'string'}),
+    defineField({name: 'note', title: '备注', type: 'text', rows: 5}),
+    defineField({name: 'sourceUrl', title: '图片来源网址', type: 'url', validation: (rule) => rule.uri({scheme: ['http', 'https']})}),
+    defineField({name: 'sourceLabel', title: '来源名称', type: 'string'}),
+  ],
+  preview: {select: {title: 'title', subtitle: 'category', media: 'image'}},
+})

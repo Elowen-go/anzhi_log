@@ -1,0 +1,12 @@
+---
+interface Props { categories: string[]; label: string; }
+const { categories, label } = Astro.props;
+---
+<div class="filter-bar" aria-label={label} data-filter-controls>
+  <div class="filter-buttons">{['全部', ...categories].map((category, index) => <button type="button" class:list={['filter-button', { selected: index === 0 }]} data-filter={index === 0 ? 'all' : category} aria-pressed={index === 0 ? 'true' : 'false'}>{category}</button>)}</div>
+  <div class="filter-actions">
+    <span class="filter-count" aria-live="polite" data-filter-count></span>
+    <slot name="actions" />
+  </div>
+</div>
+<noscript><p class="muted">当前显示全部内容。启用 JavaScript 后可以使用分类筛选。</p></noscript>

@@ -1,0 +1,50 @@
+---
+import CollectionLayout from '../../layouts/CollectionLayout.astro';
+import ArticleRow from '../../components/ArticleRow.astro';
+import Filters from '../../components/Filters.astro';
+import Icon from '../../components/Icon.astro';
+import { getArticles } from '../../lib/sanity-content';
+const articles = await getArticles();
+const timelineGroups = [...articles]
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .reduce((groups, article) => {
+    const year = article.date.slice(0, 4);
+    const group = groups.find(([groupYear]) => groupYear === year);
+    if (group) group[1].push(article);
+    else groups.push([year, [article]]);
+    return groups;
+  }, [] as [string, typeof articles][]);
+const latestArticle = [...articles].sort((a, b) => b.date.localeCompare(a.date))[0];
+---
+<CollectionLayout title="文章" description="技术文章、随笔与设计记录。" class="article-archive">
+    <section class="archive-layout" data-filter-root aria-label="文章列表">
+      <div class="archive-main glass-panel">
+        <Filters categories={['技术', '随笔', '设计']} label="按文章分类筛选">
+          <div slot="actions" class="density-switch" role="group" aria-label="文章显示密度" data-article-density-controls hidden>
+            <button type="button" data-article-density="comfortable" aria-pressed="true" aria-controls="article-timeline" title="舒展：显示文章摘要"><Icon name="comfortable" size={14} /><span>舒展</span></button>
+            <button type="button" data-article-density="compact" aria-pressed="false" aria-controls="article-timeline" title="紧凑：收起摘要，缩小间距"><Icon name="compact" size={14} /><span>紧凑</span></button>
+          </div>
+        </Filters>
+        <div id="article-timeline" class="article-timeline" data-article-timeline aria-label="按时间排列的文章">
+          <span class="article-timeline-rail" aria-hidden="true"></span>
+          <span class="article-timeline-progress" aria-hidden="true"></span>
+          {timelineGroups.map(([year, yearArticles]) => <section class="timeline-year-group" aria-label={`${year} 年文章`}>
+            <div class="timeline-year-heading"><span class="mono">{year}</span><span class="timeline-year-count">{String(yearArticles.length).padStart(2, '0')} 篇</span></div>
+            {yearArticles.map((article, index) => <ArticleRow article={article} index={index} filterable timeline timelineLatest={article.slug === latestArticle.slug} />)}
+          </section>)}
+        </div>
+        <div class="empty-state" data-filter-empty hidden>
+          <h2>这里还没有文章</h2>
+          <p>换一个分类，查看其他文章。</p>
+          <button class="text-link" data-clear-filters type="button">查看全部文章 <Icon name="arrow" size={16} /></button>
+        </div>
+      </div>
+      <aside class="archive-aside glass-panel">
+        <button class="archive-search" type="button" data-open-search><Icon name="search" size={17} /><span>搜索文章</span><kbd>/</kbd></button>
+        <h2>分类</h2>
+        <div class="aside-categories">{['技术', '随笔', '设计'].map(category => <a href={`/articles/?category=${encodeURIComponent(category)}`}><span>{category}</span><span>{articles.filter(article => article.category === category).length}</span></a>)}</div>
+        <div class="aside-rule"></div>
+        <span class="mono">{articles.length} 篇文章</span>
+      </aside>
+    </section>
+</CollectionLayout>

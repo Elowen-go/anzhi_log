@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+import { getArticles } from '../lib/sanity-content';
+const articles = await getArticles();
+---
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-top"><h2 id="search-title">找一篇文章</h2><button type="button" class="icon-button" data-close-dialog aria-label="关闭搜索"><Icon name="close" /></button></div>
+  <label class="search-field"><Icon name="search" /><span class="sr-only">搜索标题、摘要或标签</span><input id="search-input" type="search" placeholder="输入标题、关键词或标签…" autocomplete="off" /><kbd>ESC</kbd></label>
+  <p class="search-count muted" data-search-count aria-live="polite">共 {articles.length} 篇文章</p>
+  <div class="search-results">{articles.map(article => <a href={`/articles/${article.slug}/`} data-search-item data-search-text={`${article.title} ${article.excerpt} ${article.tags.join(' ')} ${article.category}`}><span class="category">{article.category}</span><strong>{article.title}</strong><Icon name="diagonal" size={17} /></a>)}</div>
+  <div class="empty-state" data-search-empty hidden><Icon name="search" size={30} /><h3>暂时没有找到</h3><p>换一个关键词试试，或清空搜索查看全部文章。</p><button type="button" class="text-link" data-clear-search>清空搜索 <Icon name="arrow" size={16} /></button></div>
+  <p class="search-hint">按标题、摘要或标签搜索文章。</p>
+</dialog>
