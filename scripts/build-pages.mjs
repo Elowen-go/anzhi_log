@@ -5,9 +5,11 @@ const appDirectory = fileURLToPath(new URL('../anzhi_log_app/', import.meta.url)
 const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const environment = { ...process.env }
 
-// npm run sets this to the repository root; the nested app needs npm to
-// discover its own package.json and package-lock.json instead.
-delete environment.npm_config_local_prefix
+// npm run sets this to the repository root. Override it explicitly because
+// npm ci otherwise validates the wrong package-lock in nested builds.
+environment.npm_config_local_prefix = appDirectory
+
+console.log(`Installing and building Astro app at ${appDirectory}`)
 
 for (const args of [
   ['ci', '--ignore-scripts', '--no-audit', '--no-fund'],
