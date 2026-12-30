@@ -2,8 +2,26 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { site } from '../../config/site';
+const socialLinks = site.socialLinks.filter(link => link.url);
+const aboutIntroduction = '平时会写代码、做一些小项目，也喜欢把过程中遇到的问题和日常想法记下来。这里是我的个人记录，希望把零散的经验慢慢整理成以后还能回看的东西。';
 ---
-<BaseLayout title="关于" description="关于这个网站。">
-  <header class="page-intro"><h1>关于</h1><p>{site.name} 的网站信息。</p></header>
-  <div class="about-layout"><div class="about-monogram" aria-hidden="true"><span>知</span></div><article class="prose"><h2>网站内容</h2><p>这里展示个人文章、项目介绍、图片备注和友链。</p><h2>内容管理</h2><p>文章、项目、图片和友链都在 Sanity 后台编辑，发布后由网站读取并展示。</p><a class="text-link" href="/articles/">查看文章 <Icon name="arrow" size={17} /></a></article></div>
+<BaseLayout title="关于" description={`${site.author}的个人介绍与小站内容。`}>
+  <header class="page-intro"><h1>关于</h1></header>
+  <div class="about-layout">
+    <aside class="about-profile" aria-label="个人资料">
+      <img class="hero-profile-image about-avatar" src={site.appearance.profileImage} alt={site.appearance.profileImageAlt} width="160" height="160" />
+      <div class="about-profile-info">
+        <h2>{site.author}</h2>
+        <p>{site.name}</p>
+        {socialLinks.length > 0 && <nav class="hero-social-links" aria-label="个人主页">{socialLinks.map(social => <a class="hero-social-link" href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`访问${social.label}主页`} title={social.label}><Icon name={social.icon} size={19} /><span>{social.label}</span></a>)}</nav>}
+        <a class="about-home-link" href="/"><Icon name="back" size={14} />回到首页</a>
+      </div>
+    </aside>
+    <div class="about-content">
+      <section class="about-introduction" aria-labelledby="about-me-title">
+        <h2 id="about-me-title">你好，我是{site.author}</h2>
+        <p>{aboutIntroduction}</p>
+      </section>
+    </div>
+  </div>
 </BaseLayout>

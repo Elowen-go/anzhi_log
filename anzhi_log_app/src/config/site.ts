@@ -5,8 +5,8 @@ export const site = {
   description: '个人文章、项目介绍、图片记录与友链。',
   introduction: '把写过的代码、做过的小项目和日常想法，慢慢整理在这里。',
   socialLinks: [
-    { label: 'GitHub', icon: 'github', url: '' },
-    { label: 'CSDN', icon: 'csdn', url: '' },
+    { label: 'GitHub', icon: 'github', url: 'https://github.com/Elowen-go' },
+    { label: 'CSDN', icon: 'csdn', url: 'https://blog.csdn.net/HrabbitL?spm=1011.2266.3001.5343' },
   ],
   isDemo: false,
   appearance: {
