@@ -9,6 +9,11 @@ export default defineCliConfig({
     projectId: 'efnitubh',
     dataset: 'production'
   },
+  typegen: {
+    path: '../anzhi_log_app/src/**/*.{ts,tsx,js,jsx}',
+    schema: './work/schema.json',
+    generates: './work/sanity.types.ts',
+  },
   deployment: {
     /**
      * Enable auto-updates for studios.

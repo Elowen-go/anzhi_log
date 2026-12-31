@@ -4,7 +4,7 @@ export interface Article {
   slug: string
   title: string
   excerpt: string
-  category: '技术' | '随笔' | '设计'
+  category: string
   tags: string[]
   date: string
   minutes: number
@@ -35,7 +35,7 @@ export interface Photo {
   title: string
   src: string
   alt: string
-  category: '自然' | '日常' | '城市' | '插画'
+  category: string
   date: string
   location: string
   note: string

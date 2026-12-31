@@ -67,7 +67,7 @@ const ARTICLES_QUERY = defineQuery(`
       title,
       "slug": slug.current,
       excerpt,
-      category,
+      "category": coalesce(categoryRef->title, category, "未分类"),
       tags,
       publishedAt,
       readingMinutes,
@@ -97,6 +97,16 @@ const PROJECTS_QUERY = defineQuery(`
     }
 `);
 
+const ARTICLE_CATEGORIES_QUERY = defineQuery(`
+  *[_type == "articleCategory" && defined(title)]
+    | order(coalesce(order, 0) asc, title asc) {title}
+`);
+
+const PHOTO_CATEGORIES_QUERY = defineQuery(`
+  *[_type == "photoCategory" && defined(title)]
+    | order(coalesce(order, 0) asc, title asc) {title}
+`);
+
 const PHOTOS_QUERY = defineQuery(`
   *[_type == "photo" && defined(slug.current)]
     | order(takenAt desc, title asc) {
@@ -104,7 +114,7 @@ const PHOTOS_QUERY = defineQuery(`
       title,
       image,
       "alt": altText,
-      category,
+      "category": coalesce(categoryRef->title, category, "未分类"),
       "date": takenAt,
       "location": coalesce(location, "未填写"),
       "note": coalesce(note, ""),
@@ -126,7 +136,7 @@ const FRIENDS_QUERY = defineQuery(`
 const fetchCache = new Map<string, Promise<unknown>>();
 
 async function fetchSanity<T>(query: string, fallback: T, collection: string): Promise<T> {
-  const cached = fetchCache.get(collection);
+  const cached = import.meta.env.DEV ? undefined : fetchCache.get(collection);
   if (cached) return (await cached) as T;
 
   const request = Promise.race([
@@ -138,8 +148,21 @@ async function fetchSanity<T>(query: string, fallback: T, collection: string): P
       console.warn(`[Sanity] ${collection} unavailable (${error instanceof Error ? error.message : 'request failed'}); using local examples.`);
       return fallback;
     });
-  fetchCache.set(collection, request);
+  if (!import.meta.env.DEV) fetchCache.set(collection, request);
   return request;
+}
+
+async function getCategories(query: string, collection: string): Promise<string[]> {
+  const categories = await fetchSanity<{title: string}[]>(query, [], collection);
+  return [...new Set(categories.map(category => category.title))];
+}
+
+export function getArticleCategories(): Promise<string[]> {
+  return getCategories(ARTICLE_CATEGORIES_QUERY, 'articleCategories');
+}
+
+export function getPhotoCategories(): Promise<string[]> {
+  return getCategories(PHOTO_CATEGORIES_QUERY, 'photoCategories');
 }
 
 export async function getArticles(): Promise<Article[]> {

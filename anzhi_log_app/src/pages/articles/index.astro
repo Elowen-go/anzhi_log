@@ -3,8 +3,9 @@ import CollectionLayout from '../../layouts/CollectionLayout.astro';
 import ArticleRow from '../../components/ArticleRow.astro';
 import Filters from '../../components/Filters.astro';
 import Icon from '../../components/Icon.astro';
-import { getArticles } from '../../lib/sanity-content';
-const articles = await getArticles();
+import { getArticleCategories, getArticles } from '../../lib/sanity-content';
+const [articles, managedCategories] = await Promise.all([getArticles(), getArticleCategories()]);
+const categories = [...new Set([...managedCategories, ...articles.map(article => article.category)])];
 const timelineGroups = [...articles]
   .sort((a, b) => b.date.localeCompare(a.date))
   .reduce((groups, article) => {
@@ -16,10 +17,10 @@ const timelineGroups = [...articles]
   }, [] as [string, typeof articles][]);
 const latestArticle = [...articles].sort((a, b) => b.date.localeCompare(a.date))[0];
 ---
-<CollectionLayout title="文章" description="技术文章、随笔与设计记录。" class="article-archive">
+<CollectionLayout title="文章" description="文章、学习笔记与随笔记录。" class="article-archive">
     <section class="archive-layout" data-filter-root aria-label="文章列表">
       <div class="archive-main glass-panel">
-        <Filters categories={['技术', '随笔', '设计']} label="按文章分类筛选">
+        <Filters categories={categories} label="按文章分类筛选">
           <div slot="actions" class="density-switch" role="group" aria-label="文章显示密度" data-article-density-controls hidden>
             <button type="button" data-article-density="comfortable" aria-pressed="true" aria-controls="article-timeline" title="舒展：显示文章摘要"><Icon name="comfortable" size={14} /><span>舒展</span></button>
             <button type="button" data-article-density="compact" aria-pressed="false" aria-controls="article-timeline" title="紧凑：收起摘要，缩小间距"><Icon name="compact" size={14} /><span>紧凑</span></button>
@@ -42,7 +43,7 @@ const latestArticle = [...articles].sort((a, b) => b.date.localeCompare(a.date))
       <aside class="archive-aside glass-panel">
         <button class="archive-search" type="button" data-open-search><Icon name="search" size={17} /><span>搜索文章</span><kbd>/</kbd></button>
         <h2>分类</h2>
-        <div class="aside-categories">{['技术', '随笔', '设计'].map(category => <a href={`/articles/?category=${encodeURIComponent(category)}`}><span>{category}</span><span>{articles.filter(article => article.category === category).length}</span></a>)}</div>
+        <div class="aside-categories">{categories.map(category => <a href={`/articles/?category=${encodeURIComponent(category)}`}><span>{category}</span><span>{articles.filter(article => article.category === category).length}</span></a>)}</div>
         <div class="aside-rule"></div>
         <span class="mono">{articles.length} 篇文章</span>
       </aside>

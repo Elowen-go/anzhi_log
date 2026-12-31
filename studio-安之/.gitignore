@@ -18,6 +18,9 @@
 # Coverage directory used by testing tools
 /coverage
 
+# Local migration backups and verification output
+/work/
+
 # Misc
 .DS_Store
 *.pem

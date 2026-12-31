@@ -58,11 +58,20 @@ export const article = defineType({
     }),
     defineField({name: 'excerpt', title: '摘要', type: 'text', rows: 3, validation: (rule) => rule.required().max(220)}),
     defineField({
-      name: 'category',
+      name: 'categoryRef',
       title: '分类',
-      type: 'string',
-      options: {list: [{title: '技术', value: '技术'}, {title: '随笔', value: '随笔'}, {title: '设计', value: '设计'}]},
+      type: 'reference',
+      to: [{type: 'articleCategory'}],
+      description: '选择已有分类，也可以新建。分类名称和顺序可在“文章分类”中管理。',
       validation: (rule) => rule.required(),
+    }),
+    // Retain legacy values so older content remains readable during migration.
+    defineField({
+      name: 'category',
+      title: '旧分类',
+      type: 'string',
+      hidden: true,
+      readOnly: true,
     }),
     defineField({name: 'tags', title: '标签', type: 'array', of: [defineArrayMember({type: 'string'})]}),
     defineField({name: 'publishedAt', title: '发布时间', type: 'datetime', validation: (rule) => rule.required()}),
@@ -87,6 +96,11 @@ export const article = defineType({
     defineField({name: 'body', title: '正文', type: 'array', of: articleBody, validation: (rule) => rule.required().min(1)}),
   ],
   preview: {
-    select: {title: 'title', subtitle: 'category', media: 'cover'},
+    select: {title: 'title', categoryTitle: 'categoryRef.title', legacyCategory: 'category', media: 'cover'},
+    prepare: ({title, categoryTitle, legacyCategory, media}) => ({
+      title,
+      subtitle: categoryTitle || legacyCategory || '未分类',
+      media,
+    }),
   },
 })
